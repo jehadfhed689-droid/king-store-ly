@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KING STORE LY - GTA</title>
+<meta name="theme-color" content="#0a2a6b">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial}
+body{margin:0;background:#0a1a3a;color:#fff}
+header{background:#0a2a6b;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:99}
+.logo{font-size:20px;font-weight:900}.logo span{color:#ffd700}
+.icon-button{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:20px;width:40px;height:40px;border-radius:10px;cursor:pointer}
+.header-left{display:flex;align-items:center;gap:8px}
+.wallet-pill{background:#ffd700;color:#000;padding:8px 12px;border-radius:20px;font-weight:900;font-size:14px;cursor:pointer;white-space:nowrap}
+.wallet-pill.hidden{display:none!important}
+.hero{background:linear-gradient(135deg,#0a2a6b,#1e1b4b);padding:30px 20px;text-align:center}
+.hero h1{font-size:38px;margin:0;line-height:1.1}.hero h1 span{color:#ffd700}.hero p{color:#ddd}
+.card-box{background:#fff;color:#111;margin:15px;padding:20px;border-radius:20px}
+.card-box h2{text-align:center;margin:0;color:#0a2a6b}.card-box p{text-align:center;color:#666;font-size:13px}
+input,select,textarea{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #ddd;background:#f5f5f5;font-size:15px;outline:none}
+button{border:0;cursor:pointer;font-weight:800}
+.button-main{width:100%;background:#0057ff;color:#fff;padding:14px;border-radius:14px;font-size:17px;margin-top:8px}
+.button-gold{width:100%;background:#ffd700;color:#000;padding:13px;border-radius:12px;font-size:16px}
+.button-copy{background:#22c55e;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px}
+.link{text-align:center;margin-top:12px;font-size:14px;color:#333}.link b{color:#0057ff;cursor:pointer}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;padding:15px}
+.product-card{background:#fff;color:#111;border-radius:16px;padding:12px;text-align:center}
+.product-card .main-img{width:100%;height:130px;object-fit:cover;border-radius:12px;background:#eee;cursor:pointer}
+.product-card h3{margin:8px 0 4px;font-size:14px}.price{color:#0057ff;font-weight:900;font-size:18px}
+.thumbs{display:flex;gap:5px;justify-content:center;margin:6px 0;flex-wrap:wrap}
+.thumbs img{width:42px;height:32px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent}
+.thumbs img.active{border-color:#0057ff}
+.gallery-count{background:#0a2a6b;color:#fff;font-size:11px;padding:3px 8px;border-radius:10px;display:inline-block;margin:4px 0}
+.offer{background:linear-gradient(90deg,#f59e0b,#ef4444);padding:15px;border-radius:16px;margin:15px;text-align:center;font-weight:800}
+.balance-box{background:#fff;color:#111;padding:16px;border-radius:16px;margin:15px;text-align:center}
+.footer{text-align:center;padding:20px;color:#aaa;font-size:12px}
+.pay-box{background:#eef2ff;border:2px dashed #0057ff;border-radius:14px;padding:12px;margin:10px 0}
+.pay-row{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:10px;border-radius:10px;margin:6px 0}
+.admin-row{background:#f5f5f5;padding:12px;border-radius:12px;margin:8px 0;color:#111;text-align:right}
+.button-approve{background:#22c55e;color:#fff;padding:8px 12px;border-radius:8px}.button-reject{background:#ef4444;color:#fff;padding:8px 12px;border-radius:8px}
+.download-button{background:#22c55e;color:#fff;padding:8px 14px;border-radius:8px;display:inline-block;margin-top:6px;text-decoration:none}
+.upload-label{display:block;background:#eef2ff;border:2px dashed #0057ff;padding:14px;border-radius:12px;text-align:center;font-weight:800;color:#0a2a6b;cursor:pointer;margin:7px 0}
+.notif{background:#fef3c7;color:#111;padding:10px;border-radius:10px;margin:6px 0;font-size:14px}
+.menu{position:fixed;top:0;right:0;bottom:0;width:280px;background:#fff;color:#111;z-index:200;padding:20px;box-shadow:-5px 0 20px rgba(0,0,0,.4);overflow-y:auto}
+.menu h3{color:#0a2a6b}.menu-item{display:block;width:100%;text-align:right;background:#f5f5f5;padding:13px;border-radius:12px;margin:8px 0;font-size:15px;color:#111}
+.menu-item.danger{background:#fee2e2;color:#dc2626}.menu-item.gold{background:#fef3c7}
+.menu-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:199}
+.preview-grid{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.preview-item{position:relative}
+.preview-item img{width:70px;height:55px;object-fit:cover;border-radius:8px}
+.preview-item span{position:absolute;top:-6px;left:-6px;background:#ef4444;color:#fff;width:20px;height:20px;border-radius:50%;text-align:center;font-size:13px;cursor:pointer;line-height:20px}
+.detail-bg{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;display:flex;align-items:center;justify-content:center;padding:15px}
+.detail-box{background:#fff;color:#111;width:100%;max-width:480px;border-radius:18px;padding:15px;max-height:90vh;overflow-y:auto}
+.detail-box img.main-detail{width:100%;height:240px;object-fit:cover;border-radius:12px}
+.detail-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;justify-content:center}
+.detail-thumbs img{width:65px;height:48px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent}
+.detail-thumbs img.active{border-color:#0057ff}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.theme-btn{padding:12px;border-radius:12px;font-size:14px}
+.stats-row{display:flex;justify-content:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.stat-pill{background:#f1f5f9;padding:5px 10px;border-radius:20px;font-size:12px;color:#333;font-weight:700}
+.like-btn{background:#fff1f2;color:#e11d48;border:1px solid #fecdd3;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:800;width:100%;margin-top:6px}
+.like-btn.liked{background:#e11d48;color:#fff}
+</style>
+</head>
+<body>
+<header>
+<div class="header-left">
+<button class="icon-button" onclick="toggleMenu()">☰</button>
+<div id="headerWallet" class="wallet-pill hidden" onclick="showPage('walletPage')">💼 <span id="headerBalance">0 د.ل</span></div>
+</div>
+<div class="logo">👑 KING <span>STORE LY</span> - GTA</div>
+<button class="icon-button" onclick="goHome()">🏠</button>
+</header>
+<div id="menuBg" class="menu-bg hidden" onclick="toggleMenu()"></div>
+<div id="sideMenu" class="menu hidden">
+<button style="float:left;background:#eee;padding:8px 12px;border-radius:8px" onclick="toggleMenu()">✕</button>
+<h3>👑 KING STORE LY</h3>
+<p id="menuUser" style="color:#666;font-size:13px"></p>
+<button class="menu-item" onclick="showPage('storePage');toggleMenu()">🏠 الرئيسية - العروض والشراء</button>
+<button class="menu-item" onclick="showPage('walletPage');toggleMenu()">💼 محفظتي</button>
+<button class="menu-item" onclick="showPage('topupPage');toggleMenu()">💰 صفحة الشحن</button>
+<button class="menu-item" onclick="showPage('myOrdersPage');toggleMenu()">📦 طلباتي</button>
+<button class="menu-item" onclick="showPage('adminPage');toggleMenu()" id="menuAdminBtn" style="display:none">⚙️ لوحة الأدمن</button>
+<button class="menu-item gold" onclick="installApp();toggleMenu()">📲 ثبّت التطبيق</button>
+<hr>
+<h3 style="margin:5px 0">🎨 غيّر لون المتجر</h3>
+<p style="font-size:12px;color:#666;margin:0">اختار اللون اللي يعجبك، ويقعد محفوظ</p>
+<div class="theme-grid">
+<button class="theme-btn" onclick="setTheme('gold')" style="background:#0a1a3a;color:#ffd700">👑 ملكي ذهبي</button>
+<button class="theme-btn" onclick="setTheme('light')" style="background:#fff;color:#111;border:1px solid #ddd">🤍 أبيض نظيف</button>
+<button class="theme-btn" onclick="setTheme('blue')" style="background:#1e40af;color:#fff">💙 أزرق ملكي</button>
+<button class="theme-btn" onclick="setTheme('purple')" style="background:#4c1d95;color:#fff">💜 بنفسجي فخم</button>
+<button class="theme-btn" onclick="setTheme('green')" style="background:#064e3b;color:#fff">💚 أخضر زمردي</button>
+<button class="theme-btn" onclick="setTheme('red')" style="background:#7f1d1d;color:#fff">❤️ أحمر ناري</button>
+</div>
+<hr>
+<button class="menu-item" onclick="logOut()">🚪 تسجيل الخروج - مؤقت</button>
+<button class="menu-item danger" onclick="deleteAccount()">🗑️ حذف الحساب نهائي</button>
+</div>
+<div id="productDetailModal" class="detail-bg hidden" onclick="if(event.target===this)closeDetail()">
+<div class="detail-box">
+<button style="float:left;background:#eee;padding:8px 12px;border-radius:8px" onclick="closeDetail()">✕</button>
+<h2 id="detailName" style="color:#0a2a6b;text-align:center;margin:5px 0"></h2>
+<img id="detailMainImg" class="main-detail" src="">
+<div id="detailThumbs" class="detail-thumbs"></div>
+<p id="detailDesc" style="color:#333;font-size:14px;text-align:center"></p>
+<div id="detailPrice" style="text-align:center;color:#0057ff;font-weight:900;font-size:22px"></div>
+<div id="detailStats" style="text-align:center;margin:8px 0"></div>
+<div style="display:flex;gap:8px"><button id="detailLikeBtn" class="like-btn" style="flex:1">❤️ إعجاب</button><button id="detailBuyBtn" class="button-main" style="flex:2;margin:0">اشتري الآن</button></div>
+</div>
+</div>
+<div id="editModal" class="detail-bg hidden" onclick="if(event.target===this)closeEdit()">
+<div class="detail-box">
+<button style="float:left;background:#eee;padding:8px 12px;border-radius:8px" onclick="closeEdit()">✕</button>
+<h2 style="text-align:center;color:#0a2a6b">✏️ تعديل المود</h2>
+<input id="editName" placeholder="اسم المود">
+<textarea id="editDesc" placeholder="وصف المود"></textarea>
+<input id="editPrice" type="number" placeholder="السعر - مثال: 3">
+<input id="editLink" placeholder="رابط تحميل المود">
+<p style="font-size:12px;color:#666;text-align:center">الصور يقعدو زي ماهم</p>
+<button class="button-main" onclick="saveEdit()">💾 حفظ التعديل</button>
+</div>
+</div>
+<div id="loginPage">
+<div class="hero"><h1>👑 KING<br><span>STORE LY</span><br><span style="font-size:22px;">GTA MODS</span></h1><p>أقوى مودات GTA في ليبيا 🇱🇾</p></div>
+<div class="card-box"><h2>مرحباً بك مجدداً</h2><p>سجل دخولك - KING STORE LY</p>
+<input id="loginEmail" placeholder="اسم المستخدم أو البريد الإلكتروني *">
+<input id="loginPass" type="password" placeholder="كلمة المرور *">
+<button class="button-main" onclick="doLogin()">تسجيل الدخول ➜</button>
+<div class="link">ليس لديك حساب ؟ <b onclick="showPage('signupPage')">إنشاء حساب جديد</b></div></div>
+<div class="footer">👑 KING STORE LY - جميع الحقوق محفوظة 2026</div></div>
+<div id="signupPage" class="hidden">
+<div class="hero"><h1>KING STORE LY</h1><p>انضم إلى مجتمع KING STORE LY الآن</p></div>
+<div class="card-box"><h2>إنشاء حساب جديد</h2>
+<input id="signupName" placeholder="اسم المستخدم * إجباري">
+<input id="signupEmail" type="email" placeholder="البريد الإلكتروني * إجباري">
+<input id="signupPassword" type="password" placeholder="كلمة المرور * إجباري">
+<input id="signupPasswordConfirm" type="password" placeholder="تأكيد كلمة المرور * إجباري">
+<label style="font-size:13px;font-weight:700">الدولة * إجباري - اكتب و ابحث:</label>
+<input list="countriesList" id="signupCountry" placeholder="🔍 ابحث عن دولتك - مثال: ليبيا">
+<datalist id="countriesList"></datalist>
+<input id="signupPhone" placeholder="رقم الهاتف * إجباري - مثال: 091xxxxxxx">
+<label style="font-size:13px;"><input type="checkbox" id="agreeTerms" checked style="width:auto;"> أوافق على الشروط والأحكام</label>
+<button class="button-main" onclick="doSignup()">إنشاء الحساب</button>
+<div class="link">عندك حساب ؟ <b onclick="showPage('loginPage')">تسجيل الدخول</b></div></div></div>
+<div id="storePage" class="hidden">
+<div class="hero"><h1>أهلا بيك في KING STORE LY 👑</h1><p id="welcomeUser"></p>
+<button id="adminButton" class="hidden" onclick="showPage('adminPage')" style="background:#ffd700;padding:10px 20px;border-radius:20px;color:#000;margin-top:10px;">⚙️ لوحة الأدمن</button></div>
+<div class="offer">🔥 عرض اليوم: اشحن 100 د.ل واحصل على 10 د.ل هدية! 🔥</div>
+<div id="products" class="grid"></div>
+<div id="myNotifs" style="margin:15px"></div>
+</div>
+<div id="walletPage" class="hidden">
+<div class="hero"><h1>💼 محفظتي</h1><p>رصيدك وتحويلاتك</p></div>
+<div class="balance-box"><h3 style="margin:0;">💰 رصيدك الحالي</h3><div id="balance" style="font-size:32px;color:#0057ff;font-weight:900;">0 د.ل</div>
+<button class="button-gold" onclick="showPage('topupPage')">اشحن رصيدك +</button>
+<button class="button-main" style="background:#111827;margin-top:8px" onclick="toggleTransfer()">💸 تحويل رصيد لصديق</button>
+<div id="transferBox" class="hidden" style="margin-top:10px;text-align:right">
+<input id="transferTo" placeholder="اسم المستخدم اللي بتحوله">
+<input id="transferAmount" type="number" placeholder="المبلغ - مثال: 2">
+<button class="button-main" style="background:#16a34a" onclick="doTransfer()">تأكيد التحويل ✅</button></div>
+</div>
+<div class="card-box"><button class="button-gold" onclick="showPage('storePage')">رجوع للرئيسية</button></div></div>
+<div id="topupPage" class="hidden">
+<div class="hero"><h1>💰 صفحة الشحن</h1><p>حوّل الرصيد وبعدين أكد العملية</p></div>
+<div class="card-box"><h2>📱 اختر طريقة الشحن</h2>
+<div class="pay-box">
+<div class="pay-row"><div><b>🔴 مدار</b><br><span id="madarNumber" style="font-size:18px;font-weight:900;direction:ltr;">0911989186</span></div><button class="button-copy" onclick="copyNumber('madarNumber')">نسخ 📋</button></div>
+<div class="pay-row"><div><b>🟡 ليبيانا</b><br><span id="libyanaNumber" style="font-size:18px;font-weight:900;direction:ltr;">0948828007</span></div><button class="button-copy" onclick="copyNumber('libyanaNumber')">نسخ 📋</button></div>
+<p style="font-size:12px;">1. انسخ الرقم وحول عليه<br>2. اكتب المبلغ ورقمك اللي حولت منه<br>3. اضغط تأكيد العملية</p></div>
+<input id="topupAmount" type="number" placeholder="المبلغ اللي حولته - مثال: 50">
+<select id="topupMethod"><option>مدار</option><option>ليبيانا</option></select>
+<input id="topupNote" placeholder="رقمك اللي حولت منه - مثال: 091xxxxxxx *">
+<button class="button-main" onclick="requestTopup()">تأكيد العملية ✅</button>
+<p id="topupError" style="color:red;font-weight:800"></p></div>
+<div class="card-box"><h2>📋 طلبات الشحن متاعي</h2><div id="myTopups">لا توجد طلبات</div></div>
+<div class="card-box"><button class="button-gold" onclick="showPage('storePage')">رجوع للرئيسية</button></div></div>
+<div id="myOrdersPage" class="hidden">
+<div class="hero"><h1>📦 طلباتي</h1><p>كل المودات اللي شريتهم</p></div>
+<div class="card-box"><div id="myOrders">لا توجد مشتريات بعد</div></div>
+<div class="card-box"><button class="button-gold" onclick="showPage('storePage')">رجوع للرئيسية</button></div></div>
+<div id="adminPage" class="hidden">
+<div class="hero"><h1>⚙️ لوحة الأدمن</h1><p>تحكم كامل في المتجر</p></div>
+<div class="card-box"><h2>➕ نزل مود جديد</h2>
+<input id="productName" placeholder="اسم المود">
+<textarea id="productDescription" placeholder="وصف المود..."></textarea>
+<input id="productPrice" type="number" placeholder="السعر - مثال: 2">
+<label class="upload-label">📸 اختار هلبا صور للمود<input id="productImageFile" type="file" accept="image/*" multiple onchange="handleImageFiles(this)" style="display:none;"></label>
+<div id="previewGrid" class="preview-grid"></div>
+<p style="font-size:12px;color:#666;">أول صورة هي الرئيسية - تقدر تحذف أي صورة بالـ ✕</p>
+<input id="productImage" type="hidden">
+<input id="productLink" placeholder="رابط تحميل المود">
+<button class="button-main" onclick="addProduct()">نشر المود 🚀</button>
+<button class="button-main" style="background:#ef4444" onclick="clearImages()">🗑️ مسح كل الصور</button></div>
+<div class="card-box"><h2>💰 طلبات الشحن - بانتظار الموافقة <span id="adminPendingCount" style="background:#ef4444;color:#fff;padding:2px 10px;border-radius:20px;font-size:13px"></span></h2>
+<div id="adminTopups">⏳ جاري تحميل طلبات الشحن...</div>
+<p style="font-size:12px;color:#888;text-align:center">تتحدث تلقائيا كل 10 ثواني وانت فاتح الصفحة</p></div>
+<div class="card-box"><h2>⚡ شحن / خصم لزبون</h2>
+<input id="adminChargeUser" placeholder="اسم المستخدم">
+<input id="adminChargeAmount" type="number" placeholder="المبلغ">
+<button class="button-main" style="background:#16a34a" onclick="adminChargeByUsername()">✅ شحن للزبون</button>
+<input id="adminDeductUser" placeholder="اسم المستخدم للخصم" style="margin-top:10px">
+<input id="adminDeductAmount" type="number" placeholder="المبلغ للخصم">
+<button class="button-main" style="background:#dc2626" onclick="adminDeductByUsername()">➖ خصم من محفظته</button></div>
+<div class="card-box"><h2>👥 كل الحسابات</h2><div id="adminUsers">⏳ جاري التحميل...</div></div>
+<div class="card-box"><h2>🛒 طلبات الشراء</h2><div id="adminOrders">⏳ جاري التحميل...</div></div>
+<div class="card-box"><button class="button-gold" onclick="showPage('storePage')">رجوع للمتجر</button></div></div>
+<script>
+// ===== SUPABASE أول شي باش كل الأزرار تخدم =====
+var SUPABASE_URL="https://nvvewaxzxhlhvafbrbmu.supabase.co";
+var SUPABASE_KEY="sb_publishable_x2UBZthG9BgazAoqOS48ww_V5NEet4g";
+var supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+var ADMIN_EMAIL="admin@kingstore.ly";
+var allProducts=[];var currentUser=null;var myBalance=0;var selectedImages=[];var usersMap={};var myProfile=null;var currentDetailId=null;var editingId=null;
+var COUNTRIES=[["ليبيا","🇱🇾"],["مصر","🇪🇬"],["تونس","🇹🇳"],["الجزائر","🇩🇿"],["المغرب","🇲🇦"],["السودان","🇸🇩"],["السعودية","🇸🇦"],["الإمارات","🇦🇪"],["قطر","🇶🇦"],["الكويت","🇰🇼"],["البحرين","🇧🇭"],["عمان","🇴🇲"],["الأردن","🇯🇴"],["لبنان","🇱🇧"],["سوريا","🇸🇾"],["العراق","🇮🇶"],["اليمن","🇾🇪"],["فلسطين","🇵🇸"],["تركيا","🇹🇷"],["إيران","🇮🇷"],["أمريكا","🇺🇸"],["بريطانيا","🇬🇧"],["فرنسا","🇫🇷"],["ألمانيا","🇩🇪"],["إيطاليا","🇮🇹"],["إسبانيا","🇪🇸"],["روسيا","🇷🇺"],["الصين","🇨🇳"],["الهند","🇮🇳"],["باكستان","🇵🇰"],["أفغانستان","🇦🇫"],["كندا","🇨🇦"],["البرازيل","🇧🇷"],["أستراليا","🇦🇺"],["اليابان","🇯🇵"],["كوريا الجنوبية","🇰🇷"],["نيجيريا","🇳🇬"],["كينيا","🇰🇪"],["إثيوبيا","🇪🇹"],["جنوب أفريقيا","🇿🇦"],["أخرى","🌍"]];
+function fillCountries(){var dl=document.getElementById('countriesList');if(!dl)return;dl.innerHTML='';COUNTRIES.forEach(function(c){var o=document.createElement('option');o.value=c[1]+' '+c[0];dl.appendChild(o);});}
+fillCountries();
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
+function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null;});}else{alert('في الأندرويد: اضغط ⋮ > إضافة إلى الشاشة الرئيسية\nفي الآيفون: اضغط مشاركة > إضافة إلى الشاشة الرئيسية');}}
+// ===== THEMES - حقيقي =====
+var KING_THEMES={gold:{bg:'#0a1a3a',head:'#0a2a6b',hero1:'#0a2a6b',hero2:'#1e1b4b',txt:'#ffffff'},light:{bg:'#f1f5f9',head:'#ffffff',hero1:'#ffffff',hero2:'#e2e8f0',txt:'#111111'},blue:{bg:'#020617',head:'#1e40af',hero1:'#1e40af',hero2:'#0ea5e9',txt:'#ffffff'},purple:{bg:'#1e1b4b',head:'#4c1d95',hero1:'#6d28d9',hero2:'#9333ea',txt:'#ffffff'},green:{bg:'#022c22',head:'#064e3b',hero1:'#059669',hero2:'#064e3b',txt:'#ffffff'},red:{bg:'#1c0505',head:'#7f1d1d',hero1:'#dc2626',hero2:'#7f1d1d',txt:'#ffffff'}};
+function applyThemeNow(name){var t=KING_THEMES[name]||KING_THEMES.gold;document.body.style.background=t.bg;document.body.style.color=t.txt;var h=document.querySelector('header');if(h)h.style.background=t.head;document.querySelectorAll('.hero').forEach(function(x){x.style.background='linear-gradient(135deg,'+t.hero1+','+t.hero2+')';});}
+function setTheme(name){applyThemeNow(name);try{localStorage.setItem('king_theme',name);}catch(e){}alert('تم تغيير اللون ✅');var m=document.getElementById('sideMenu');if(m&&!m.classList.contains('hidden'))toggleMenu();}
+try{var savedTheme=localStorage.getItem('king_theme');if(savedTheme)applyThemeNow(savedTheme);}catch(e){}
+// ===== LIKES & VIEWS - حقيقي 100% localStorage =====
+function getLikes(pid){try{return Number(localStorage.getItem('king_like_'+pid)||0);}catch(e){return 0;}}
+function getViews(pid){try{return Number(localStorage.getItem('king_view_'+pid)||0);}catch(e){return 0;}}
+function hasLiked(pid){try{return localStorage.getItem('king_liked_'+pid)==='1';}catch(e){return false;}}
+function toggleLike(pid,ev){if(ev)ev.stopPropagation();var liked=hasLiked(pid);var cur=getLikes(pid);var nxt=liked?Math.max(0,cur-1):cur+1;try{localStorage.setItem('king_like_'+pid,String(nxt));localStorage.setItem('king_liked_'+pid,liked?'0':'1');}catch(e){}renderProducts();if(currentDetailId&&String(currentDetailId)===String(pid))updateDetailStats();}
+function addView(pid){try{var k='king_view_'+pid;if(!sessionStorage.getItem('king_seen_'+pid)){var cur=Number(localStorage.getItem(k)||0);localStorage.setItem(k,String(cur+1));sessionStorage.setItem('king_seen_'+pid,'1');}}catch(e){}}
+function updateDetailStats(){if(!currentDetailId)return;var el=document.getElementById('detailStats');if(el)el.innerHTML='<span class="stat-pill">👁️ '+getViews(currentDetailId)+' مشاهدة</span> <span class="stat-pill">❤️ '+getLikes(currentDetailId)+' إعجاب</span>';var b=document.getElementById('detailLikeBtn');if(b){b.textContent=hasLiked(currentDetailId)?'❤️ تم الإعجاب ('+getLikes(currentDetailId)+')':'🤍 إعجاب ('+getLikes(currentDetailId)+')';b.className='like-btn '+(hasLiked(currentDetailId)?'liked':'');b.onclick=function(){toggleLike(currentDetailId);};}}
+// ===== EDIT - حقيقي =====
+function openEdit(pid){if(!currentUser||currentUser.email!==ADMIN_EMAIL){alert('مش أدمن');return;}var p=null;for(var i=0;i<allProducts.length;i++){if(String(allProducts[i].id)===String(pid))p=allProducts[i];}if(!p)return;editingId=pid;document.getElementById('editName').value=p.name||'';document.getElementById('editDesc').value=p.description||'';document.getElementById('editPrice').value=p.price||'';document.getElementById('editLink').value=p.download_url||'';document.getElementById('editModal').classList.remove('hidden');}
+function closeEdit(){document.getElementById('editModal').classList.add('hidden');editingId=null;}
+async function saveEdit(){if(!editingId){alert('خطأ');return;}var n=document.getElementById('editName').value.trim();var d=document.getElementById('editDesc').value;var pr=Number(document.getElementById('editPrice').value);var link=document.getElementById('editLink').value.trim();if(!n||!pr){alert('عبي الاسم والسعر');return;}var r=await supabaseClient.from('products').update({name:n,description:d,price:pr,download_url:link}).eq('id',editingId);if(r.error){alert('خطأ: '+r.error.message);return;}alert('تم تعديل المود ✅ السعر الجديد: '+pr+' د.ل');closeEdit();loadProducts();}
+function showPage(id){['loginPage','signupPage','storePage','walletPage','topupPage','myOrdersPage','adminPage'].forEach(function(p){var el=document.getElementById(p);if(el)el.classList.add('hidden');});var target=document.getElementById(id);if(target)target.classList.remove('hidden');window.scrollTo(0,0);if(id==='myOrdersPage')loadOrders();if(id==='topupPage')loadMyTopups();if(id==='walletPage')loadBalance();if(id==='adminPage'&&currentUser&&currentUser.email===ADMIN_EMAIL){document.getElementById('adminTopups').innerHTML='⏳ جاري تحميل طلبات الشحن...';loadAdmin();}try{var st=localStorage.getItem('king_theme');if(st)applyThemeNow(st);}catch(e){}}
+function toggleMenu(){document.getElementById('sideMenu').classList.toggle('hidden');document.getElementById('menuBg').classList.toggle('hidden');}
+function goHome(){if(currentUser)showPage('storePage');else showPage('loginPage');}
+function copyNumber(id){var n=document.getElementById(id).innerText;try{navigator.clipboard.writeText(n);}catch(e){}alert('تم نسخ الرقم: '+n);}
+function toggleTransfer(){document.getElementById('transferBox').classList.toggle('hidden');}
+function getProductImages(p){if(!p||!p.image_url)return['https://via.placeholder.com/300x200?text=GTA+MOD'];if(p.image_url.indexOf('|||')!==-1)return p.image_url.split('|||');return [p.image_url];}
+function renderPreview(){var g=document.getElementById('previewGrid');if(!g)return;var h='';for(var i=0;i<selectedImages.length;i++){h+='<div class="preview-item"><img src="'+selectedImages[i]+'"><span onclick="removeImage('+i+')">✕</span></div>';}g.innerHTML=h;var hid=document.getElementById('productImage');if(hid)hid.value=selectedImages.join('|||');}
+function removeImage(i){selectedImages.splice(i,1);renderPreview();}
+function clearImages(){selectedImages=[];renderPreview();document.getElementById('productImageFile').value='';}
+function handleImageFiles(input){var files=input.files;if(!files||files.length===0)return;for(var i=0;i<files.length;i++){(function(file){var r=new FileReader();r.onload=function(e){var img=new Image();img.onload=function(){var cv=document.createElement('canvas');var s=Math.min(1,800/img.width);cv.width=img.width*s;cv.height=img.height*s;var ctx=cv.getContext('2d');ctx.drawImage(img,0,0,cv.width,cv.height);selectedImages.push(cv.toDataURL('image/jpeg',0.75));renderPreview();};img.src=e.target.result;};r.readAsDataURL(file);})(files[i]);}}
+function changeMainImg(pid,idx){var prod=null;for(var k=0;k<allProducts.length;k++){if(String(allProducts[k].id)===String(pid))prod=allProducts[k];}if(!prod)return;var imgs=getProductImages(prod);var el=document.getElementById('main-'+pid);if(el)el.src=imgs[idx];var thumbs=document.querySelectorAll('#thumbs-'+pid+' img');thumbs.forEach(function(t,j){t.classList.toggle('active',j===idx);});}
+function openDetail(pid){var p=null;for(var k=0;k<allProducts.length;k++){if(String(allProducts[k].id)===String(pid))p=allProducts[k];}if(!p)return;currentDetailId=pid;addView(pid);var imgs=getProductImages(p);document.getElementById('detailName').innerText=p.name;document.getElementById('detailMainImg').src=imgs[0];document.getElementById('detailDesc').innerText=p.description||'';document.getElementById('detailPrice').innerText=p.price+' د.ل';document.getElementById('detailBuyBtn').onclick=function(){closeDetail();buyProduct(p.id,p.price,p.name);};var th='';imgs.forEach(function(im,idx){th+='<img src="'+im+'" class="'+(idx===0?'active':'')+'" onclick="detailChangeImg('+idx+')">';});document.getElementById('detailThumbs').innerHTML=th;document.getElementById('productDetailModal').classList.remove('hidden');updateDetailStats();renderProducts();}
+function detailChangeImg(idx){var p=null;for(var k=0;k<allProducts.length;k++){if(String(allProducts[k].id)===String(currentDetailId))p=allProducts[k];}if(!p)return;var imgs=getProductImages(p);document.getElementById('detailMainImg').src=imgs[idx];var ts=document.querySelectorAll('#detailThumbs img');ts.forEach(function(t,j){t.classList.toggle('active',j===idx);});}
+function closeDetail(){document.getElementById('productDetailModal').classList.add('hidden');}
+async function ensureProfile(user,extra){
+  var prof=await supabaseClient.from('profiles').select('*').eq('id',user.id).single();
+  if(prof.data){myProfile=prof.data;return prof.data;}
+  var uname=(extra&&extra.username)||(user.user_metadata&&user.user_metadata.username)||user.email.split('@')[0];
+  var email=(extra&&extra.email)||user.email;
+  var phone=(extra&&extra.phone)||'';
+  var country=(extra&&extra.country)||'🇱🇾 ليبيا';
+  var ins=await supabaseClient.from('profiles').insert({id:user.id,username:uname,email:email,phone:phone,country:country,balance:0});
+  if(ins.error){console.log(ins.error);return null;}
+  var p2=await supabaseClient.from('profiles').select('*').eq('id',user.id).single();
+  myProfile=p2.data;return p2.data;
+}
+async function doSignup(){
+  var userName=document.getElementById('signupName').value.trim();
+  var userEmail=document.getElementById('signupEmail').value.trim();
+  var userPassword=document.getElementById('signupPassword').value;
+  var userPasswordConfirm=document.getElementById('signupPasswordConfirm').value;
+  var userCountry=document.getElementById('signupCountry').value.trim();
+  var userPhone=document.getElementById('signupPhone').value.trim();
+  if(!userName){alert('اسم المستخدم إجباري');return;}
+  if(!userEmail||userEmail.indexOf('@')===-1){alert('البريد الإلكتروني إجباري وصحيح');return;}
+  if(!userPassword){alert('كلمة المرور إجبارية');return;}
+  if(userPassword!==userPasswordConfirm){alert('كلمة المرور مش متطابقة');return;}
+  if(userPassword.length<6){alert('كلمة المرور لازم 6 حروف');return;}
+  if(!userCountry){alert('الدولة إجبارية');return;}
+  if(!userPhone){alert('رقم الهاتف إجباري');return;}
+  if(!document.getElementById('agreeTerms').checked){alert('وافق على الشروط');return;}
+  var result=await supabaseClient.auth.signUp({email:userEmail,password:userPassword,options:{data:{username:userName,[STRIPPED]
+  if(result.error){alert('خطأ: '+result.error.message);return;}
+  var newUser=result.data.user;
+  if(!newUser){alert('تم إنشاء حسابك، سجل دخول');showPage('loginPage');return;}
+  await ensureProfile(newUser,{username:userName,email:userEmail,phone:userPhone,country:userCountry});
+  if(result.data.session){currentUser=newUser;await afterLogin();return;}
+  alert('تم إنشاء حسابك بنجاح 👑 توا سجل دخول');
+  showPage('loginPage');document.getElementById('loginEmail').value=userEmail;
+}
+async function afterLogin(){
+  var prof=await ensureProfile(currentUser,null);
+  var displayName=prof?prof.username:currentUser.email;
+  document.getElementById('welcomeUser').innerText='مرحباً بيك، '+displayName;
+  document.getElementById('menuUser').innerText='👤 '+displayName+' | رصيدك: '+(prof?prof.balance:0)+' د.ل';
+  myProfile=prof;
+  document.getElementById('headerWallet').classList.remove('hidden');
+  document.getElementById('headerBalance').innerText=(prof?prof.balance:0)+' د.ل';
+  if(currentUser.email===ADMIN_EMAIL){document.getElementById('adminButton').classList.remove('hidden');document.getElementById('menuAdminBtn').style.display='block';loadAdmin();}
+  showPage('storePage');loadBalance();loadOrders();loadProducts();loadMyNotifs();
+}
+async function doLogin(){
+  var loginInput=document.getElementById('loginEmail').value.trim();
+  var userPassword=document.getElementById('loginPass').value;
+  if(!loginInput||!userPassword){alert('اكتب اسم المستخدم أو الإيميل + كلمة المرور');return;}
+  var emailToUse=loginInput;
+  if(loginInput.indexOf('@')===-1){
+    var pr=await supabaseClient.from('profiles').select('email').eq('username',loginInput).single();
+    if(!pr.data){alert('اسم المستخدم مش موجود');return;}
+    emailToUse=pr.data.email;
+  }
+  var result=await supabaseClient.auth.signInWithPassword({email:emailToUse,password:userPassword});
+  if(result.error){alert('الإيميل أو كلمة المرور غلط');return;}
+  currentUser=result.data.user;await afterLogin();
+}
+async function logOut(){await supabaseClient.auth.signOut();currentUser=null;myProfile=null;document.getElementById('headerWallet').classList.add('hidden');if(!document.getElementById('sideMenu').classList.contains('hidden'))toggleMenu();showPage('loginPage');alert('تم تسجيل الخروج');}
+async function deleteAccount(){
+  if(!currentUser){alert('سجل دخول أول');return;}
+  var conf=prompt('⚠️ حذف نهائي! اكتب كلمة DELETE باش تأكد');
+  if(conf!=='DELETE'){alert('تم إلغاء الحذف');return;}
+  if(!confirm('متأكد 100%؟ حيمشوا رصيدك ومشترياتك'))return;
+  await supabaseClient.from('purchases').delete().eq('user_id',currentUser.id);
+  await supabaseClient.from('topup_requests').delete().eq('user_id',currentUser.id);
+  await supabaseClient.from('profiles').delete().eq('id',currentUser.id);
+  await supabaseClient.auth.signOut();
+  currentUser=null;myProfile=null;showPage('loginPage');alert('تم حذف حسابك نهائياً');
+}
+async function loadBalance(){if(!currentUser)return;var r=await supabaseClient.from('profiles').select('*').eq('id',currentUser.id).single();if(r.data){myProfile=r.data;myBalance=Number(r.data.balance||0);document.getElementById('balance').innerText=myBalance+' د.ل';document.getElementById('headerBalance').innerText=myBalance+' د.ل';document.getElementById('headerWallet').classList.remove('hidden');document.getElementById('menuUser').innerText='👤 '+r.data.username+' | رصيدك: '+myBalance+' د.ل';}}
+async function loadMyNotifs(){if(!currentUser)return;var r=await supabaseClient.from('topup_requests').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(5);var html='';if(r.data){r.data.forEach(function(x){if(x.status==='rejected'){var reason='تم الرفض';if(x.note&&x.note.indexOf('سبب الرفض:')!==-1)reason=x.note.split('سبب الرفض:')[1];html+='<div class="notif">❌ تم رفض شحن '+x.amount+' د.ل - السبب: '+reason+'</div>';}if(x.status==='approved')html+='<div class="notif" style="background:#dcfce7">✅ تم قبول شحن '+x.amount+' د.ل</div>';});}document.getElementById('myNotifs').innerHTML=html;}
+async function loadProducts(){var r=await supabaseClient.from('products').select('*');if(r.error){console.log(r.error);return;}allProducts=r.data||[];renderProducts();}
+function renderProducts(){if(allProducts.length===0){document.getElementById('products').innerHTML='<p style="grid-column:1/-1;text-align:center;">لا توجد مودات بعد</p>';return;}var h='';for(var i=0;i<allProducts.length;i++){var p=allProducts[i];var imgs=getProductImages(p);var img=imgs[0];var del='';var edit='';if(currentUser&&currentUser.email===ADMIN_EMAIL){del='<button class="button-main" style="padding:8px;background:#ef4444;margin-top:6px;" onclick="deleteProduct(\''+p.id+'\')">🗑️ حذف</button>';edit='<button class="button-main" style="padding:8px;background:#f59e0b;color:#000;margin-top:6px;" onclick="openEdit(\''+p.id+'\')">✏️ تعديل - غير السعر</button>';}var thumbs='';if(imgs.length>1){thumbs='<div class="thumbs" id="thumbs-'+p.id+'">';imgs.forEach(function(im,idx){thumbs+='<img src="'+im+'" class="'+(idx===0?'active':'')+'" onclick="changeMainImg(\''+p.id+'\','+idx+')">';});thumbs+='</div>';}var count='';if(imgs.length>1)count='<div class="gallery-count">📸 '+imgs.length+' صور</div>';var liked=hasLiked(p.id);h+='<div class="product-card"><img id="main-'+p.id+'" class="main-img" src="'+img+'" onclick="openDetail(\''+p.id+'\')">'+count+thumbs+'<h3>'+p.name+'</h3><p>'+(p.description||'')+'</p><div class="price">'+p.price+' د.ل</div><div class="stats-row"><span class="stat-pill">👁️ '+getViews(p.id)+' مشاهدة</span><span class="stat-pill">❤️ '+getLikes(p.id)+' إعجاب</span></div><button class="like-btn '+(liked?'liked':'')+'" onclick="toggleLike(\''+p.id+'\',event)">'+(liked?'❤️ تم الإعجاب':'🤍 إعجاب')+' ('+getLikes(p.id)+')</button><button class="button-main" style="padding:8px;background:#111827;" onclick="openDetail(\''+p.id+'\')">👁️ عرض الصور</button><button class="button-main" style="padding:10px;" onclick="buyProduct(\''+p.id+'\','+p.price+',\''+p.name+'\')">اشتري الآن</button>'+edit+del+'</div>';}document.getElementById('products').innerHTML=h;}
+async function buyProduct(pid,price,name){if(!currentUser){alert('سجل دخول');showPage('loginPage');return;}await loadBalance();if(myBalance<price){alert('❌ رصيدك غير كافي\nعندك: '+myBalance+' د.ل\nالسعر: '+price+' د.ل');showPage('topupPage');return;}if(!confirm('تشري '+name+' بـ '+price+' د.ل ؟\nبيقعدلك: '+(myBalance-price)+' د.ل'))return;var u=await supabaseClient.from('profiles').update({balance:myBalance-price}).eq('id',currentUser.id);if(u.error){alert(u.error.message);return;}var r=await supabaseClient.from('purchases').insert({user_id:currentUser.id,product_id:pid,amount:price,status:'paid',is_paid:true});if(r.error){alert(r.error.message);return;}alert('تم الشراء! خش طلباتي باش تحمل');loadBalance();loadOrders();}
+function isValidNumber(m,ph){ph=ph.trim();if(m==='مدار')return ph.startsWith('091')||ph.startsWith('093');if(m==='ليبيانا')return ph.startsWith('092')||ph.startsWith('094');return false;}
+async function requestTopup(){if(!currentUser){alert('سجل دخول');return;}var amt=Number(document.getElementById('topupAmount').value);var method=document.getElementById('topupMethod').value;var note=document.getElementById('topupNote').value.trim();document.getElementById('topupError').innerText='';if(!amt){alert('اكتب المبلغ');return;}if(!note){alert('اكتب رقمك');return;}if(!isValidNumber(method,note)){document.getElementById('topupError').innerText='❌ الرقم '+note+' مش '+method;return;}var r=await supabaseClient.from('topup_requests').insert({user_id:currentUser.id,amount:amt,method:method,note:note,status:'pending'});if(r.error){alert(r.error.message);return;}alert('تم إرسال طلب الشحن ✅');document.getElementById('topupAmount').value='';document.getElementById('topupNote').value='';loadMyTopups();loadMyNotifs();}
+async function loadMyTopups(){if(!currentUser)return;var r=await supabaseClient.from('topup_requests').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});if(!r.data||r.data.length===0){document.getElementById('myTopups').innerHTML='لا توجد طلبات';return;}var h='';r.data.forEach(function(x){h+='<div class="admin-row">'+x.amount+' د.ل - '+x.method+' - '+x.note+' - <b>'+x.status+'</b></div>';});document.getElementById('myTopups').innerHTML=h;}
+async function loadOrders(){if(!currentUser)return;var r=await supabaseClient.from('purchases').select('*').eq('user_id',currentUser.id);if(!r.data||r.data.length===0){document.getElementById('myOrders').innerHTML='لا توجد مشتريات بعد';return;}var pr=await supabaseClient.from('products').select('*');var all=pr.data||allProducts||[];var h='';for(var i=0;i<r.data.length;i++){var o=r.data[i];var nm='مود';var dl='';for(var p=0;p<all.length;p++){if(String(all[p].id)===String(o.product_id)){nm=all[p].name;dl=all[p].download_url||'';break;}}var btn='';if(dl)btn='<br><a class="download-button" href="'+dl+'" target="_blank">⬇️ تحميل المود</a>';h+='<div class="admin-row">🛒 '+nm+' - '+o.amount+' د.ل - <b>'+o.status+'</b>'+btn+'</div>';}document.getElementById('myOrders').innerHTML=h;}
+async function doTransfer(){var to=document.getElementById('transferTo').value.trim();var amt=Number(document.getElementById('transferAmount').value);if(!to||!amt){alert('اكتب الاسم والمبلغ');return;}await loadBalance();if(myBalance<amt){alert('رصيدك مايكفيش');return;}var tr=await supabaseClient.from('profiles').select('*').eq('username',to).single();if(tr.error||!tr.data){alert('اسم المستخدم مش موجود');return;}if(tr.data.id===currentUser.id){alert('ماتقدرش تحول لنفسك');return;}var nm=myBalance-amt;var nt=Number(tr.data.balance||0)+amt;await supabaseClient.from('profiles').update({balance:nm}).eq('id',currentUser.id);await supabaseClient.from('profiles').update({balance:nt}).eq('id',tr.data.id);alert('تم تحويل '+amt+' د.ل لـ '+to);document.getElementById('transferTo').value='';document.getElementById('transferAmount').value='';loadBalance();}
+async function addProduct(){var n=document.getElementById('productName').value.trim();var d=document.getElementById('productDescription').value;var pr=Number(document.getElementById('productPrice').value);var img=selectedImages.join('|||');var link=document.getElementById('productLink').value;if(!n||!pr||!link){alert('عبي الاسم والسعر والرابط');return;}if(!img){alert('اختار صورة على الأقل');return;}var r=await supabaseClient.from('products').insert({name:n,description:d,price:pr,image_url:img,download_url:link});if(r.error){alert(r.error.message);return;}alert('تم نشر المود 🚀');document.getElementById('productName').value='';document.getElementById('productDescription').value='';document.getElementById('productPrice').value='';document.getElementById('productLink').value='';document.getElementById('productImageFile').value='';selectedImages=[];renderPreview();loadProducts();}
+async function deleteProduct(id){if(!currentUser||currentUser.email!==ADMIN_EMAIL){alert('مش أدمن');return;}if(!confirm('تحذف المود؟'))return;var r=await supabaseClient.from('products').delete().eq('id',id);if(r.error){alert(r.error.message);return;}alert('تم الحذف');loadProducts();}
+async function loadUsersMap(){var r=await supabaseClient.from('profiles').select('id,username,email,balance');if(r.data){usersMap={};r.data.forEach(function(u){usersMap[u.id]=u;});return r.data;}return [];}
+async function loadAdmin(){var all=await loadUsersMap();var t=await supabaseClient.from('topup_requests').select('*').eq('status','pending');if(t.error){document.getElementById('adminTopups').innerHTML='خطأ: '+t.error.message;return;}var cntEl=document.getElementById('adminPendingCount');if(cntEl)cntEl.innerText=t.data?(' '+t.data.length+' طلب معلق'):'';
+if(t.data&&t.data.length>0){var h='';for(var i=0;i<t.data.length;i++){var tp=t.data[i];var u=usersMap[tp.user_id];var un=u?(u.username||u.email):'زبون';h+='<div class="admin-row"><b>👤 '+un+' - '+tp.amount+' د.ل - '+tp.method+' - من: '+tp.note+'</b><br><button class="button-approve" onclick="approveTopup(\''+tp.id+'\',\''+tp.user_id+'\','+tp.amount+')">✅ موافقة</button> <button class="button-reject" onclick="rejectTopup(\''+tp.id+'\')">❌ رفض</button></div>';}document.getElementById('adminTopups').innerHTML=h;}else document.getElementById('adminTopups').innerHTML='لا توجد طلبات';var o=await supabaseClient.from('purchases').select('*').limit(20);if(o.data&&o.data.length>0){var oh='';for(var j=0;j<o.data.length;j++){var oi=o.data[j];var ou=usersMap[oi.user_id];var on=ou?(ou.username||ou.email):'زبون';oh+='<div class="admin-row">'+on+' شري بـ '+oi.amount+' د.ل</div>';}document.getElementById('adminOrders').innerHTML=oh;}else document.getElementById('adminOrders').innerHTML='لا توجد طلبات';loadAdminUsers();}
+async function loadAdminUsers(){var all=await loadUsersMap();if(!all||all.length===0){document.getElementById('adminUsers').innerHTML='مافيش حسابات';return;}var h='<b>عدد الحسابات: '+all.length+'</b><br>';all.forEach(function(u){h+='<div class="admin-row">👤 '+(u.username||u.email)+' - '+(u.balance||0)+' د.ل</div>';});document.getElementById('adminUsers').innerHTML=h;}
+async function approveTopup(id,uid,amt){var na=prompt('كم تبي تضيف؟',amt);if(!na)return;var cr=await supabaseClient.from('profiles').select('balance').eq('id',uid).single();var nb=Number(cr.data.balance||0)+Number(na);await supabaseClient.from('profiles').update({balance:nb}).eq('id',uid);await supabaseClient.from('topup_requests').update({status:'approved'}).eq('id',id);alert('تم شحن '+na+' د.ل ✅');loadAdmin();}
+async function rejectTopup(id){var reason=prompt('سبب الرفض:');if(reason===null)return;if(!reason)reason='تم الرفض';var g=await supabaseClient.from('topup_requests').select('*').eq('id',id).single();var old=g.data?g.data.note:'';if(old.indexOf(' | سبب الرفض:')!==-1)old=old.split(' | سبب الرفض:')[0];await supabaseClient.from('topup_requests').update({status:'rejected',note:old+' | سبب الرفض: '+reason}).eq('id',id);alert('تم الرفض');loadAdmin();}
+async function adminChargeByUsername(){var un=document.getElementById('adminChargeUser').value.trim();var amt=Number(document.getElementById('adminChargeAmount').value);if(!un||!amt){alert('اكتب الاسم والمبلغ');return;}var r=await supabaseClient.from('profiles').select('*').eq('username',un).single();if(r.error||!r.data){alert('مش موجود');return;}var nb=Number(r.data.balance||0)+amt;await supabaseClient.from('profiles').update({balance:nb}).eq('id',r.data.id);alert('تم شحن '+amt+' لـ '+un);loadAdminUsers();}
+async function adminDeductByUsername(){var un=document.getElementById('adminDeductUser').value.trim();var amt=Number(document.getElementById('adminDeductAmount').value);if(!un||!amt){alert('اكتب الاسم والمبلغ');return;}var r=await supabaseClient.from('profiles').select('*').eq('username',un).single();if(r.error||!r.data){alert('مش موجود');return;}var nb=Number(r.data.balance||0)-amt;if(nb<0)nb=0;if(!confirm('تنقص '+amt+' من '+un+' ؟ بيقعد '+nb))return;await supabaseClient.from('profiles').update({balance:nb}).eq('id',r.data.id);alert('تم الخصم');loadAdminUsers();}
+setInterval(function(){var ap=document.getElementById('adminPage');if(ap&&!ap.classList.contains('hidden')&&currentUser&&currentUser.email===ADMIN_EMAIL){loadAdmin();}},10000);
+supabaseClient.auth.getSession().then(function(res){if(res.data&&res.data.session){currentUser=res.data.session.user;afterLogin();}});
+loadProducts();
+</script>
+</body>
+</html>
